@@ -215,7 +215,7 @@ details summary{cursor:pointer;color:var(--pinkd);font-weight:700;font-size:14px
 <button class="btn" id="wadd">Release my wish</button>
 <p id="wmsg" aria-live="polite"></p>
 <details id="wd" hidden><summary>Wishes in the sky</summary><ul id="wl"></ul></details>
-<button class="btn" id="wsend" hidden style="margin-top:10px">Send my wishes to her</button>
+<a class="btn" id="wsend" hidden target="_blank" rel="noopener" style="margin-top:10px">i want to say directly</a>
 </section>
 
 <footer><div class="candles" aria-hidden="true"><div class="candle c1"><i class="flame"></i></div><div class="candle c2"><i class="flame"></i></div><div class="candle c3"><i class="flame"></i></div></div>
@@ -336,20 +336,18 @@ $('rev').onclick=reveal;
 const wl=$('wl'),wi=$('wi');let WS=[];
 try{WS=JSON.parse(localStorage.getItem('wishes')||'[]')}catch(e){}
 function wsave(){try{localStorage.setItem('wishes',JSON.stringify(WS))}catch(e){}}
-function wrender(){wl.textContent='';WS.forEach((w,i)=>{const li=document.createElement('li');li.textContent=w;const b=document.createElement('button');b.textContent='\u00d7';b.setAttribute('aria-label','Remove wish');b.onclick=()=>{WS.splice(i,1);wsave();wrender()};li.appendChild(b);wl.appendChild(li)});$('wsend').hidden=!WS.length;$('wd').hidden=!WS.length;$('wd').querySelector('summary').textContent='Wishes in the sky ('+WS.length+')'}
+function wrender(){wl.textContent='';WS.forEach((w,i)=>{const li=document.createElement('li');li.textContent=w;const b=document.createElement('button');b.textContent='\u00d7';b.setAttribute('aria-label','Remove wish');b.onclick=()=>{WS.splice(i,1);wsave();wrender()};li.appendChild(b);wl.appendChild(li)});$('wsend').hidden=!WS.length;$('wsend').href='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent('My wishes for us:\n'+WS.map((w,i)=>(i+1)+'. '+w).join('\n'));$('wd').hidden=!WS.length;$('wd').querySelector('summary').textContent='Wishes in the sky ('+WS.length+')'}
 function lantern(t){const r=wi.getBoundingClientRect(),d=document.createElement('div');d.className='lan';
 d.style.left=(r.left+r.width/2-46)+'px';d.style.top=r.top+'px';
 d.style.setProperty('--rise',-(r.top+280)+'px');d.style.setProperty('--dx',(Math.random()*160-80)+'px');
 d.innerHTML='<div class="lan-in"><div class="lan-b"><span></span></div></div>';d.querySelector('span').textContent=t;
 $('sky').appendChild(d);d.addEventListener('animationend',e=>{if(e.target===d)d.remove()})}
+const WA_NUM="628119308800";
 const WISH_URL="https://formspree.io/f/myewawpr";
 function sendWish(w){try{fetch(WISH_URL,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},
 body:JSON.stringify({wish:w,_subject:'A new wish for us',message:'New wish: '+w,sent_at:new Date().toString()})}).catch(()=>{})}catch(e){}}
 function wadd(){const v=wi.value.trim();if(!v)return;const w=v.slice(0,200);WS.push(w);wi.value='';lantern(w);sendWish(w);wsave();wrender();$('wmsg').textContent='Your wish is floating up to the sky.'}
 $('wadd').onclick=wadd;wi.onkeydown=e=>{if(e.key==='Enter')wadd()};
-$('wsend').onclick=async()=>{const t='My wishes for us:\n'+WS.map((w,i)=>(i+1)+'. '+w).join('\n');
-try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}
-try{await navigator.clipboard.writeText(t);$('wmsg').textContent='Copied! Paste it in a message to me.'}catch(e){$('wmsg').textContent='Could not copy. Screenshot your wishes and send them to me.'}};
 wrender();
 
 /* Two locks before the letter */
